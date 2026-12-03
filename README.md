@@ -6,7 +6,7 @@
 
 | 页面 | 难度 | 内容 |
 | --- | --- | --- |
-| [韩语：TOPIK 5–6级精读跟读](https://seriosqi.github.io/language-study/korean/) | TOPIK II 5–6 级 | 「인공지능 진단, 의사를 대체할 수 있을까」（说明文）、「보고 싶은 것만 보는 시대」（论说文） |
+| [韩语：TOPIK 5–6级精读跟读](https://seriosqi.github.io/language-study/korean/) | TOPIK II 5–6 级 | 共 7 篇（说明文 / 论说文）：AI 医疗诊断、信息茧房、超低生育率照护、城市热岛、网络新造词、订阅经济、无聊与创造力 |
 | [法语：B1–B2 精读跟读](https://seriosqi.github.io/language-study/french/) | DELF B1–B2 | «Dormir pour mieux apprendre»（说明文）、«Lire à l'époque des écrans»（论说文） |
 
 ## 功能
@@ -52,6 +52,7 @@ python build.py
 
 用 git 标签记录每个版本，在仓库的 Tags 页可以看到并下载任意一版。
 
+- `korean-v5`：韩语第 5 版，新增 5 篇 TOPIK 5–6 级文章（共 7 篇）及文章目录。
 - `korean-v4`：韩语第 4 版，跟读模式加进度条。
 - `french-v2`：法语第 2 版，难度从 B2–C1 降到 B1–B2。
 

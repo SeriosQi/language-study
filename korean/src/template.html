@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TOPIK 5–6级精读跟读 v4</title>
+<title>TOPIK 5–6级精读跟读 v5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -322,14 +322,28 @@ ruby.pr rt { font-family: var(--font-ko); font-size: .52em; color: var(--pron); 
 footer p { margin: 0 0 .4rem; }
 footer a { color: var(--vocab); }
 footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
-.art, .rules { scroll-margin-top: 4.5rem; }
+.art, .rules, .toc { scroll-margin-top: 4.5rem; }
+.toc { margin: 1.4rem 0 .4rem; padding: 1rem 1.1rem; background: var(--surface); border-radius: 10px; }
+.toc-h { margin: 0 0 .6rem; font-size: .84rem; letter-spacing: .1em; color: var(--muted); }
+.toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.toc-list a {
+  display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: baseline; gap: .2rem .6rem;
+  padding: .35rem .5rem; margin: 0 -.5rem; border-radius: 6px; text-decoration: none; color: inherit;
+}
+.toc-list a:hover { background: var(--bg); }
+.toc-list a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
+.toc-no { font-size: .82rem; color: var(--muted); white-space: nowrap; }
+.toc-t { display: flex; flex-direction: column; min-width: 0; }
+.toc-t b { font-size: 1.02rem; font-weight: 600; color: var(--fg); line-height: 1.45; }
+.toc-list a:hover .toc-t b { color: var(--vocab); }
+.toc-t small { font-size: .85rem; color: var(--muted); line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .hl, .note, .say, .ck { transition: none; } }
 </style>
 
 <header class="bar">
   <div class="wrap">
     <nav class="nav" aria-label="目录">
-      <a href="../">首页</a><a href="#a1">文章一</a><a href="#a2">文章二</a><a href="#rules">音变速查</a>
+      <a href="../">首页</a><a href="#toc">目录</a><a href="#rules">音变速查</a>
     </nav>
     <div class="tools">
       <button class="btn" id="stop" type="button" hidden>■ 停止</button>
@@ -346,8 +360,8 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
 
 <main class="wrap">
   <section class="intro">
-    <h1>TOPIK 5–6级精读跟读 <span class="ver">v4</span></h1>
-    <p>两篇高级阅读。每句单独成行，生词和语法按在句中出现的顺序紧跟在下面。汉字词标出韩国通用的繁体汉字。</p>
+    <h1>TOPIK 5–6级精读跟读 <span class="ver">v5</span></h1>
+    <p>七篇高级阅读。每句单独成行，生词和语法按在句中出现的顺序紧跟在下面。汉字词标出韩国通用的繁体汉字。</p>
     <p>建议先切到「通读」限时 8 分钟读完整篇，再回到「精读」逐句看讲解，最后用「跟读」练口语。</p>
     <div class="legend" aria-label="图例">
       <span><mark class="hl v" lang="ko">하다</mark>下划线 = 生词</span>
@@ -366,6 +380,7 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
       <p>第 ② 步优先用「整句暂停」：整句只合成一次，在意群边界暂停，保留句中的语调。浏览器不支持时会自动改成逐块朗读，顶栏「断句」会显示当前用的方式，也可以手动切换。进度条同理：Edge 的语音会报告读到哪个词，进度准确；Chrome 的 Google 语音不报告，进度按时间估算，暂停位置可能差一两个词，继续播放时会从那个词重新开始。</p>
     </div>
   </section>
+  <!--TOC-->
   <!--ARTICLES-->
   <!--RULES-->
   <footer>
@@ -373,7 +388,8 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
     <div class="vlog">
       <p class="vlog-h">版本记录</p>
       <ol class="vlog-list" reversed>
-        <li><b>v4（本页）</b>跟读模式每句加进度条，可暂停、继续、点击或拖动跳转；点语块改为从这块读到句尾，只读一次；去掉「倒序累加」。</li>
+        <li><b>v5（本页）</b>新增五篇 TOPIK 5–6 级阅读（共七篇），涵盖超低生育率照护、城市热岛、网络新造词、订阅经济、无聊与创造力，均配随句精读、跟读意群、音变标注与练习题；新增文章目录。</li>
+        <li><b>v4</b>跟读模式每句加进度条，可暂停、继续、点击或拖动跳转；点语块改为从这块读到句尾，只读一次；去掉「倒序累加」。</li>
         <li><b>v3</b>页面「TOPIK 5–6级精读跟读」：新增跟读模式、意群断句、读音标注、音变速查。</li>
         <li><b>v2</b>页面「TOPIK 5–6级随文精读」的第 2 版：新增朗读整篇、单句、单词。</li>
         <li><b>v1</b>同一页面的第 1 版：逐句排版，生词和语法紧跟在每句下面。</li>

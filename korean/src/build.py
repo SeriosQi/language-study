@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""韩语 TOPIK 5–6 级精读跟读页面（当前为 v4：每句进度条、点语块从该处读到句尾）。
+"""韩语 TOPIK 5–6 级精读跟读页面（当前为 v5：七篇高级阅读，带文章目录、每句进度条、点语块从该处读到句尾）。
 
 用法：在这个文件夹里运行  python build.py
 默认读取同目录的 template.html，生成上一级文件夹里的 index.html。
@@ -9,7 +9,7 @@ import html, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from articles import A1, A2
+from articles import ARTICLES
 from shadow_data import CHUNKS, PRON, RULES
 
 E = html.escape
@@ -175,6 +175,19 @@ def render_article(a):
             f'{"".join(body)}'
             f'<section class="quiz"><h3>练习</h3>{render_quiz(a["quiz"])}</section></article>')
 
+def render_toc(arts):
+    rows = []
+    for a in arts:
+        rows.append(
+            f'<li><a href="#{a["id"]}">'
+            f'<span class="toc-no">{E(a["no"])}</span>'
+            f'<span class="toc-t"><b lang="ko">{E(a["title"])}</b><small>{E(a["title_zh"])} · {E(a["genre"])}</small></span>'
+            f'</a></li>'
+        )
+    return (f'<nav class="toc" id="toc" aria-label="文章目录">'
+            f'<p class="toc-h">文章目录（共 {len(arts)} 篇）</p>'
+            f'<ol class="toc-list">{"".join(rows)}</ol></nav>')
+
 def render_rules():
     cards = []
     for key, short, ko_name, zh_name, exp in RULES:
@@ -184,12 +197,13 @@ def render_rules():
         cards.append(f'<div class="rule" id="rule-{key}"><h4>{E(zh_name)} <span lang="ko">{E(ko_name)}</span></h4>'
                      f'<p>{E(exp)}</p>{exlist}</div>')
     return (f'<section class="rules" id="rules"><h2>音变速查</h2>'
-            f'<p class="rules-lead">两篇文章里出现的音变共 {len(RULES)} 类，例词都取自本文。读音以《标准国语大辞典》为准。</p>'
+            f'<p class="rules-lead">{len(ARTICLES)} 篇文章里出现的音变共 {len(RULES)} 类，例词都取自本文。读音以《标准国语大辞典》为准。</p>'
             f'{"".join(cards)}</section>')
 
 tpl = open(TPL, encoding="utf-8").read()
-articles = render_article(A1) + render_article(A2)
-page = tpl.replace("<!--ARTICLES-->", articles).replace("<!--RULES-->", render_rules())
+toc = render_toc(ARTICLES)
+articles = "".join(render_article(a) for a in ARTICLES)
+page = tpl.replace("<!--TOC-->", toc).replace("<!--ARTICLES-->", articles).replace("<!--RULES-->", render_rules())
 open(OUT, "w", encoding="utf-8").write(page)
 n_pron = sum(len(v) for v in PRON.values())
-print("ok", len(page), "pron entries:", n_pron)
+print("ok", len(page), "articles:", len(ARTICLES), "pron entries:", n_pron)
