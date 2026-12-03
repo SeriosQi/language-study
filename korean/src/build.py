@@ -1,13 +1,16 @@
 # -*- coding: utf-8 -*-
-"""韩语 TOPIK 5–6 级精读跟读页面（当前为 v5：七篇高级阅读，带文章目录、每句进度条、点语块从该处读到句尾）。
+"""韩语 TOPIK 5–6 级精读跟读页面（当前为 v6：内置神经网络语音 MP3 + 毫秒级分段语块进度条、循环跟读、遮字盲听、录音对比）。
 
 用法：在这个文件夹里运行  python build.py
 默认读取同目录的 template.html，生成上一级文件夹里的 index.html。
 也可以指定路径：python build.py 模板.html 输出.html
 """
-import html, os, sys
+import html, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+SHARED = os.path.join(REPO, "shared")
+TIMINGS_PATH = os.path.join(HERE, "..", "audio", "timings.json")
 sys.path.insert(0, HERE)
 from articles import ARTICLES
 from shadow_data import CHUNKS, PRON, RULES
@@ -26,6 +29,10 @@ PLAY = ('<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">'
         '<path d="M7 5v14l12-7z" fill="currentColor"/></svg>')
 PAUSE = ('<svg class="ic-pause" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">'
          '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>')
+PREV = ('<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">'
+        '<path d="M6 6h2.2v12H6zm3.5 6 8.5 6V6z" fill="currentColor"/></svg>')
+NEXT = ('<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">'
+        '<path d="M15.8 6H18v12h-2.2zM6 6l8.5 6L6 18z" fill="currentColor"/></svg>')
 
 def say(text, label, cls=""):
     return (f'<button class="say {cls}" type="button" data-say="{E(text)}" '
@@ -76,7 +83,7 @@ def render_shadow(aid, sno, ko):
         if i:
             parts.append('<span class="sep" aria-hidden="true">/</span>')
         parts.append(f'<span class="ck" role="button" tabindex="0" data-t="{E(c)}" data-start="{s0}" '
-                     f'title="从这一块开始读到句尾">{"".join(out)}</span>')
+                     f'title="点击从这一块精准起播（开启循环本块时则单块循环）">{"".join(out)}</span>')
     items = "".join(
         f'<li><span class="pw" lang="ko">{E(word)}</span>{say(word, "朗读 " + word, "sm")}'
         f'<span class="pp" lang="ko">[{E(pron)}]</span><span class="rcs">{rule_chips(rules)}</span>'
@@ -88,11 +95,17 @@ def render_shadow(aid, sno, ko):
             f'<p class="sh-text" lang="ko">{"".join(parts)}</p>'
             f'<div class="pl">'
             f'<button class="pl-btn" type="button" aria-label="播放这句">{PLAY}{PAUSE}</button>'
-            f'<div class="pl-track" role="slider" tabindex="0" aria-label="播放位置" aria-valuemin="1">'
-            f'<span class="pl-rail"></span></div>'
+            f'<button class="pl-nav pl-prev" type="button" aria-label="上一块" title="上一块 (←)">{PREV}</button>'
+            f'<div class="pl-segs" role="group" aria-label="意群进度条"></div>'
+            f'<button class="pl-nav pl-next" type="button" aria-label="下一块" title="下一块 (→)">{NEXT}</button>'
             f'<span class="pl-pos" aria-hidden="true"></span></div>'
             f'<div class="sh-ctl">'
-            f'<button class="btn sm sh-go" type="button">{PLAY}<span class="lbl">跟读这句</span></button>'
+            f'<button class="btn sm sh-go" type="button">{PLAY}<span class="lbl">三步跟读</span></button>'
+            f'<button class="btn sm sh-loop-ck" type="button" aria-pressed="false" title="单块循环当前语块 (L)">循环本块</button>'
+            f'<button class="btn sm sh-loop-s" type="button" aria-pressed="false" title="循环播放整句">循环整句</button>'
+            f'<button class="btn sm sh-rec" type="button" title="本地录音以便与原声对比"><span class="rec-dot"></span><span class="lbl">录音对比</span></button>'
+            f'<button class="btn sm sh-rec-play" type="button" aria-pressed="false" hidden>{PLAY}<span class="lbl">听我的</span></button>'
+            f'<button class="btn sm sh-peek" type="button" aria-pressed="false" title="临时显示本句文字">显字</button>'
             f'<span class="sh-stage" aria-live="polite"></span></div>'
             f'{plist}</div>')
 
@@ -203,7 +216,22 @@ def render_rules():
 tpl = open(TPL, encoding="utf-8").read()
 toc = render_toc(ARTICLES)
 articles = "".join(render_article(a) for a in ARTICLES)
-page = tpl.replace("<!--TOC-->", toc).replace("<!--ARTICLES-->", articles).replace("<!--RULES-->", render_rules())
+player_css = open(os.path.join(SHARED, "player.css"), encoding="utf-8").read()
+player_js = open(os.path.join(SHARED, "player.js"), encoding="utf-8").read()
+timings = {}
+if os.path.exists(TIMINGS_PATH):
+    raw_t = json.load(open(TIMINGS_PATH, encoding="utf-8")).get("items", {})
+    timings = {k: {"d": v["d"], "c": v["c"]} for k, v in raw_t.items()}
+cfg_js = "window.PLAYER_CFG=" + json.dumps(
+    {"lang": "ko-KR", "prefix": "topik", "audioBase": "audio/", "timings": timings},
+    ensure_ascii=False, separators=(",", ":")
+) + ";\n"
+page = (tpl
+        .replace("/*PLAYER_CSS*/", player_css)
+        .replace("<!--TOC-->", toc)
+        .replace("<!--ARTICLES-->", articles)
+        .replace("<!--RULES-->", render_rules())
+        .replace("/*PLAYER_JS*/", cfg_js + player_js))
 open(OUT, "w", encoding="utf-8").write(page)
 n_pron = sum(len(v) for v in PRON.values())
-print("ok", len(page), "articles:", len(ARTICLES), "pron entries:", n_pron)
+print("ok", len(page), "articles:", len(ARTICLES), "audio:", len(timings), "pron entries:", n_pron)

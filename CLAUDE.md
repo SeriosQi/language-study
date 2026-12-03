@@ -10,7 +10,9 @@
   - `shadow_data.py`：意群（`" / "` 分隔）、读音标注、发音规则。
   - `build.py`：渲染器，带校验：高亮片段必须能在原句找到且不重叠；读音片段不跨意群；意群拼回去必须等于原句。不通过就报错退出。
   - `template.html`：样式和全部前端代码，`<!--ARTICLES-->`、`<!--RULES-->` 是插入点。
-- 两个语言的模板是同一套代码分出来的，改播放器或排版时两边要一起改。
+- `shared/player.css`、`shared/player.js`：韩语和法语共用的精准音频跟读播放器，由两边 `build.py` 自动内联到各自 `index.html`。
+- `gen_audio.py`：用 `edge-tts`（`ko-KR-SunHiNeural` / `fr-FR-DeniseNeural`）离线生成每句 MP3 及精确意群毫秒时间戳（`<lang>/audio/*.mp3` + `timings.json`），增量缓存。
+- 改文章或意群后：先跑 `python gen_audio.py korean`（或 `french` / `all`），再跑对应语言的 `python build.py`。
 
 ## 版本和同步（用户明确要求）
 

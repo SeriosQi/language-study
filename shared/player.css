@@ -1,0 +1,122 @@
+/* Shared Route-A Neural Audio & Segmented Shadowing Player Styles */
+.shadowing .s-side .say-s { display: none; }
+
+/* Blind shadowing mode */
+.blind .sh-text .ck { filter: blur(6.5px); transition: filter .16s, background-color .15s; }
+.blind .sh-text .ck:hover,
+.blind .sh-text .ck:focus-visible,
+.blind .s.peek .sh-text .ck { filter: none; }
+body:not(.blind) .sh-peek { display: none !important; }
+
+/* Active/focused chunk states */
+.ck.paused { background: var(--surface); box-shadow: inset 0 -2px 0 var(--vocab); }
+.ck.loop-on { box-shadow: inset 0 -2.5px 0 var(--pron); }
+
+/* Segmented chunk player bar */
+.pl {
+  display: flex; align-items: center; gap: .45rem;
+  margin-top: .85rem;
+}
+.pl-btn {
+  flex: none; width: 2.35rem; height: 2.35rem; border-radius: 50%;
+  display: grid; place-items: center;
+  color: var(--bg); background: var(--vocab); border: 0; cursor: pointer; padding: 0;
+  transition: transform .1s, opacity .15s;
+}
+.pl-btn:active { transform: scale(.94); }
+.pl-btn svg { width: 15px; height: 15px; }
+.pl-btn .ic-pause, .pl-btn.is-playing svg:first-child { display: none; }
+.pl-btn.is-playing .ic-pause { display: block; }
+.pl-btn:focus-visible, .pl-nav:focus-visible, .pl-segs:focus-visible {
+  outline: 2px solid var(--vocab); outline-offset: 2px;
+}
+
+.pl-nav {
+  flex: none; width: 1.85rem; height: 1.85rem; border-radius: 50%;
+  display: grid; place-items: center; padding: 0;
+  color: var(--muted); background: var(--surface); border: 1px solid var(--rule);
+  cursor: pointer; transition: color .15s, border-color .15s, background-color .15s;
+}
+.pl-nav:hover { color: var(--vocab); border-color: var(--vocab); }
+.pl-nav svg { width: 13px; height: 13px; }
+
+.pl-segs {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 3px;
+  height: 2.25rem; cursor: pointer; touch-action: none; user-select: none;
+  border-radius: 6px;
+}
+.pl-seg {
+  position: relative; height: 100%; min-width: 8px;
+  display: flex; align-items: center;
+}
+.pl-seg-rail {
+  position: relative; width: 100%; height: 9px; border-radius: 5px;
+  background: var(--rule); overflow: hidden;
+  transition: height .12s, box-shadow .12s;
+}
+.pl-seg:hover .pl-seg-rail,
+.pl-segs.dragging .pl-seg.is-cur .pl-seg-rail { height: 12px; }
+.pl-seg.is-cur .pl-seg-rail { height: 11px; }
+.pl-seg.is-loop .pl-seg-rail { box-shadow: 0 0 0 1.5px var(--pron); }
+.pl-seg-fill {
+  position: absolute; inset: 0 auto 0 0; width: 0%;
+  background: var(--vocab); border-radius: 5px;
+}
+.pl-seg.is-past .pl-seg-fill { opacity: .55; }
+.pl-seg.is-loop .pl-seg-fill { background: var(--pron); }
+
+.pl-pos {
+  flex: none; min-width: 2.9rem; text-align: right;
+  font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Secondary shadowing controls */
+.sh-ctl {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: .4rem .45rem; margin-top: .55rem;
+}
+.sh-ctl .btn.sm { padding: .4rem .62rem; font-size: .84rem; }
+.sh-ctl .btn[aria-pressed="true"] {
+  background: var(--vocab); color: var(--bg); border-color: var(--vocab);
+}
+.sh-ctl .sh-loop-ck[aria-pressed="true"] {
+  background: var(--pron); border-color: var(--pron); color: #fff;
+}
+.sh-ctl .sh-rec.is-rec {
+  background: #b91c1c; border-color: #b91c1c; color: #fff;
+}
+.sh-ctl .sh-rec-play[aria-pressed="true"] {
+  background: #0f766e; border-color: #0f766e; color: #fff;
+}
+.rec-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #dc2626; flex: none;
+}
+.sh-rec.is-rec .rec-dot { background: #fff; animation: rec-pulse 1s infinite; }
+@keyframes rec-pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+.sh-stage { font-size: .88rem; color: var(--vocab); font-weight: 500; }
+.sh-toast { font-size: .84rem; color: var(--gram); }
+
+.audio-badge {
+  display: inline-block; font-size: .78rem; padding: .15rem .45rem; border-radius: 4px;
+  background: var(--vocab-soft); color: var(--vocab); font-weight: 500; margin-right: .35rem;
+}
+.sh-guide kbd {
+  font: .82rem/1 ui-monospace, Consolas, monospace; padding: .12rem .35rem;
+  border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px;
+  background: var(--bg); color: var(--fg);
+}
+
+@media (max-width: 560px) {
+  .pl { gap: .32rem; }
+  .pl-btn { width: 2.15rem; height: 2.15rem; }
+  .pl-nav { width: 1.7rem; height: 1.7rem; }
+  .pl-pos { min-width: 2.5rem; font-size: .78rem; }
+  .sh-ctl .btn.sm { padding: .38rem .52rem; font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blind .sh-text .ck, .pl-btn, .pl-seg-rail { transition: none; }
+  .sh-rec.is-rec .rec-dot { animation: none; }
+}
