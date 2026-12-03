@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""法语 B1–B2 精读跟读页面（当前为 v3：内置神经网络语音 MP3 + 毫秒级分段语块进度条、循环跟读、遮字盲听、录音对比）。
+"""法语 B1–B2 精读跟读页面（当前为 v4：精读新增逐句折叠参考译文、收藏生词本复习面板，并补齐全部语法例句）。
 
 用法：在这个文件夹里运行  python build.py
 默认读取同目录的 template.html，生成上一级文件夹里的 index.html。
@@ -12,7 +12,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 SHARED = os.path.join(REPO, "shared")
 TIMINGS_PATH = os.path.join(HERE, "..", "audio", "timings.json")
 sys.path.insert(0, HERE)
-from articles import A1, A2
+from articles import A1, A2, TRANS
 from shadow_data import CHUNKS, PRON, RULES
 
 TPL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "template.html")
@@ -147,6 +147,9 @@ def render_shadow(aid, sno, fr):
             f'{plist}</div>')
 
 def render_sentence(aid, sno, fr, notes):
+    trans = TRANS.get((aid, sno), "").strip()
+    if not trans:
+        sys.exit(f"[{aid} s{sno}] missing translation in TRANS")
     placed = []
     for n in notes:
         pos = fr.find(n["hl"])
@@ -163,34 +166,38 @@ def render_sentence(aid, sno, fr, notes):
         out.append(E(fr[cur:s]))
         out.append(f'<mark class="hl {n["kind"]}" data-k="{k}">{E(fr[s:e])}</mark>')
         cur = e
-        items.append(render_note(k, n))
+        items.append(render_note(k, n, f"{aid}-s{sno}"))
     out.append(E(fr[cur:]))
     return (f'<div class="s" id="{aid}-s{sno}" data-text="{E(fr)}">'
             f'<div class="s-side"><span class="s-no" aria-hidden="true">{sno}</span>'
-            f'<button class="say say-s" type="button" aria-label="朗读第{sno}句" title="朗读这句">{SPK}</button></div>'
+            f'<button class="say say-s" type="button" aria-label="朗读第{sno}句" title="朗读这句">{SPK}</button>'
+            f'<button class="tr-btn" type="button" aria-pressed="false" aria-label="展开第{sno}句参考译文" title="展开参考译文">译</button></div>'
             f'<p class="s-text" lang="fr">{"".join(out)}</p>'
+            f'<p class="s-tr"><span class="tr-tag">译</span>{E(trans)}</p>'
             f'{render_shadow(aid, sno, fr)}'
             f'<ul class="notes">{"".join(items)}</ul></div>')
 
-def render_note(k, n):
+STAR_BTN = '<button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这条讲解" title="收藏到生词本">☆</button>'
+
+def render_note(k, n, sid):
     if n["kind"] == "v":
         zh, abbr = POS[n["pos"]]
         g = " g-" + n["pos"][1] if n["pos"] in ("nm", "nf") else ""
         chip = f'<span class="pos{g}">{E(zh)}{(" " + E(abbr)) if abbr else ""}</span>'
         extra = f'<p class="extra">{E(n["extra"])}</p>' if n["extra"] else ""
-        return (f'<li class="note v" data-k="{k}"><span class="tag">词</span><div class="nb">'
+        return (f'<li class="note v" data-k="{k}" data-sid="{sid}"><span class="tag">词</span><div class="nb">'
                 f'<p class="head"><span class="w" lang="fr">{E(n["word"])}</span>'
                 f'{say(n["word"], "朗读 " + n["word"], "sm")}'
                 f'<span class="ipa">{E(n["ipa"])}</span>{chip}'
-                f'<span class="mean">{E(n["mean"])}</span></p>{extra}</div></li>')
+                f'<span class="mean">{E(n["mean"])}</span></p>{extra}</div>{STAR_BTN}</li>')
     ex = ""
     if n["ex"]:
         ex = (f'<p class="ex"><span class="ex-ko" lang="fr">{E(n["ex"])} {say(n["ex"], "朗读例句", "sm")}</span>'
               f'<span class="ex-zh">{E(n["ex_zh"])}</span></p>')
-    return (f'<li class="note g" data-k="{k}"><span class="tag">语法</span><div class="nb">'
+    return (f'<li class="note g" data-k="{k}" data-sid="{sid}"><span class="tag">语法</span><div class="nb">'
             f'<p class="head"><span class="w pat" lang="fr">{E(n["pat"])}</span>'
             f'<span class="mean">{E(n["gloss"])}</span></p>'
-            f'<p class="exp">{E(n["exp"])}</p>{ex}</div></li>')
+            f'<p class="exp">{E(n["exp"])}</p>{ex}</div>{STAR_BTN}</li>')
 
 def render_quiz(qs):
     parts = []
@@ -241,6 +248,8 @@ tpl = open(TPL, encoding="utf-8").read()
 articles = render_article(A1) + render_article(A2)
 player_css = open(os.path.join(SHARED, "player.css"), encoding="utf-8").read()
 player_js = open(os.path.join(SHARED, "player.js"), encoding="utf-8").read()
+study_css = open(os.path.join(SHARED, "study.css"), encoding="utf-8").read()
+study_js = open(os.path.join(SHARED, "study.js"), encoding="utf-8").read()
 timings = {}
 if os.path.exists(TIMINGS_PATH):
     raw_t = json.load(open(TIMINGS_PATH, encoding="utf-8")).get("items", {})
@@ -251,9 +260,11 @@ cfg_js = "window.PLAYER_CFG=" + json.dumps(
 ) + ";\n"
 page = (tpl
         .replace("/*PLAYER_CSS*/", player_css)
+        .replace("/*STUDY_CSS*/", study_css)
         .replace("<!--ARTICLES-->", articles)
         .replace("<!--RULES-->", render_rules())
-        .replace("/*PLAYER_JS*/", cfg_js + player_js))
+        .replace("/*PLAYER_JS*/", cfg_js + player_js)
+        .replace("/*STUDY_JS*/", study_js))
 open(OUT, "w", encoding="utf-8").write(page)
 n_pron = sum(len(v) for v in PRON.values())
-print("ok", len(page), "audio:", len(timings), "pron entries:", n_pron)
+print("ok", len(page), "trans:", len(TRANS), "audio:", len(timings), "pron entries:", n_pron)

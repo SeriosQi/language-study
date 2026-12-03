@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TOPIK 5–6级精读跟读 v6</title>
+<title>TOPIK 5–6级精读跟读 v7</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -294,6 +294,7 @@ ruby.pr rt { font-family: var(--font-ko); font-size: .52em; color: var(--pron); 
   .nav { gap: .8rem; }
 }
 /*PLAYER_CSS*/
+/*STUDY_CSS*/
 .ver { font-size: .55em; font-weight: 500; color: var(--muted); vertical-align: middle; letter-spacing: .04em; }
 .vlog { margin-top: 1.2rem; }
 .vlog-h { margin: 0 0 .3rem; letter-spacing: .1em; }
@@ -328,6 +329,8 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
     <div class="tools">
       <button class="btn" id="stop" type="button" hidden>■ 停止</button>
       <button class="btn speed" id="speed" type="button" aria-label="切换朗读语速">语速 1×</button>
+      <button class="btn st-only" id="tr-all" type="button" aria-pressed="false" title="展开/收起全部参考译文">译文</button>
+      <button class="btn" id="stars-btn" type="button" title="查看收藏的生词与语法"><span class="star-ic" aria-hidden="true">★</span><span class="star-n" id="star-n"></span></button>
       <button class="btn sh-only" id="gap" type="button" aria-label="切换跟读停顿长短">停顿 1.4×</button>
       <button class="btn sh-only" id="blind" type="button" aria-pressed="false" aria-label="切换盲听遮字模式">遮字</button>
       <span class="seg" role="group" aria-label="模式"><button class="btn" type="button" data-mode="study" aria-pressed="true">精读</button><button class="btn" type="button" data-mode="read" aria-pressed="false">通读</button><button class="btn" type="button" data-mode="shadow" aria-pressed="false">跟读</button></span>
@@ -340,13 +343,13 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
 
 <main class="wrap">
   <section class="intro">
-    <h1>TOPIK 5–6级精读跟读 <span class="ver">v6</span></h1>
+    <h1>TOPIK 5–6级精读跟读 <span class="ver">v7</span></h1>
     <p>七篇高级阅读。每句单独成行，生词和语法按在句中出现的顺序紧跟在下面。汉字词标出韩国通用的繁体汉字。</p>
     <p>建议先切到「通读」限时 8 分钟读完整篇，再回到「精读」逐句看讲解，最后用「跟读」练口语。</p>
     <div class="legend" aria-label="图例">
       <span><mark class="hl v" lang="ko">하다</mark>下划线 = 生词</span>
       <span><mark class="hl g" lang="ko">-기란</mark>底色 = 语法</span>
-      <span>鼠标停在讲解上，原句对应处会亮起</span>
+      <span>点左侧「译」展开参考译文，点右侧 ☆ 收藏复习</span>
     </div>
     <div class="tts" id="tts">
       <span><span class="audio-badge">内置神经网络语音</span>整句朗读与跟读使用内置高清音频，全浏览器与手机音质一致；单词/例句喇叭使用浏览器语音</span>
@@ -367,7 +370,8 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
     <div class="vlog">
       <p class="vlog-h">版本记录</p>
       <ol class="vlog-list" reversed>
-        <li><b>v6（本页）</b>升级内置高清神经网络语音 MP3 与毫秒级意群时间戳，重写分段式语块进度条（点哪播哪、零延迟暂停/继续、上一块/下一块）、新增单块循环/整句循环、遮字盲听、本地录音对比与键盘快捷键。</li>
+        <li><b>v7（本页）</b>精读新增全部 85 句折叠参考译文（默认收起，单句「译」按钮与顶栏「译文」一键展开/收起）、新增本地 ★ 生词/语法收藏与复习弹窗（支持分类筛选、朗读、跳转原句与一键复制），并按《标准国语大辞典》修正 유용성 读音标注。</li>
+        <li><b>v6</b>升级内置高清神经网络语音 MP3 与毫秒级意群时间戳，重写分段式语块进度条（点哪播哪、零延迟暂停/继续、上一块/下一块）、新增单块循环/整句循环、遮字盲听、本地录音对比与键盘快捷键。</li>
         <li><b>v5</b>新增五篇 TOPIK 5–6 级阅读（共七篇），涵盖超低生育率照护、城市热岛、网络新造词、订阅经济、无聊与创造力，均配随句精读、跟读意群、音变标注与练习题；新增文章目录。</li>
         <li><b>v4</b>跟读模式每句加进度条，可暂停、继续、点击或拖动跳转；点语块改为从这块读到句尾，只读一次；去掉「倒序累加」。</li>
         <li><b>v3</b>页面「TOPIK 5–6级精读跟读」：新增跟读模式、意群断句、读音标注、音变速查。</li>
@@ -379,6 +383,25 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
     </div>
   </footer>
 </main>
+
+<dialog id="stars-dlg" class="stars-dlg" aria-labelledby="stars-title">
+  <header class="sd-head">
+    <h2 id="stars-title">收藏的生词与语法 <span class="sd-cnt" id="sd-cnt"></span></h2>
+    <button class="sd-close" id="sd-close" type="button" aria-label="关闭">✕</button>
+  </header>
+  <div class="sd-bar">
+    <div class="sd-tabs" role="tablist" aria-label="筛选收藏">
+      <button class="btn sm" type="button" data-sf="all" aria-pressed="true">全部</button>
+      <button class="btn sm" type="button" data-sf="v" aria-pressed="false">生词</button>
+      <button class="btn sm" type="button" data-sf="g" aria-pressed="false">语法</button>
+    </div>
+    <div class="sd-acts">
+      <button class="btn sm" id="sd-copy" type="button" title="复制当前列表为纯文本">全部复制</button>
+      <button class="btn sm sd-danger" id="sd-clear" type="button" title="清空全部收藏">清空</button>
+    </div>
+  </div>
+  <div class="sd-body" id="sd-body"></div>
+</dialog>
 
 <script>
 /* View: font size, mode (精读 / 通读 / 跟读), note hover links. */
@@ -430,5 +453,9 @@ footer a:focus-visible { outline: 2px solid var(--vocab); outline-offset: 2px; }
 
 <script>
 /*PLAYER_JS*/
+</script>
+
+<script>
+/*STUDY_JS*/
 </script>
 
